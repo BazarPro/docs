@@ -1,0 +1,77 @@
+---
+title: Card payments at the cash desk
+description: Buyers pay cash or by card – with your own card terminal or with SumUp, which gets the amount straight from the cash desk. How to set up SumUp and how it works on the day.
+sidebar:
+  order: 4
+---
+
+import { Aside, Steps } from '@astrojs/starlight/components';
+
+Many buyers carry little cash, especially for pricier things like bikes or skis. With **card payments at the cash desk**, the desk chooses between **Cash** and **Card** for every buyer. The money goes straight to your account with the card provider. BazarPro earns nothing from it.
+
+There are two ways:
+
+- **Your own terminal, from any provider.** The helper types the amount on the terminal and ticks off in BazarPro that it was paid by card. No setup needed.
+- **SumUp.** You connect your SumUp account to BazarPro once. The desk then sends the amount to the card reader itself, the buyer taps card or phone, and the sale books itself once paid. Nobody has to type the amount.
+
+## Switch on card payments
+
+Open the **settings** of your bazaar and switch on **Card payments at the cash desk**. That is all you need for your own terminal.
+
+## Set up SumUp
+
+<Steps>
+
+1. **SumUp account and card reader.** Create a merchant account with [SumUp](https://www.sumup.com/), for example for your club, and order a card reader. Which one fits depends on where your cash desk runs:
+   - **In the browser** (laptop, tablet or phone without the app) only the **SumUp Solo** can charge. It is online itself over Wi-Fi or mobile data and gets the amount straight from BazarPro.
+   - **In the BazarPro app for Android** other card readers work over Bluetooth too, such as the **SumUp Air**.
+
+2. **Connect SumUp.** In the settings of your bazaar, **Card payments at the cash desk** shows the button **Connect SumUp**. Log in to SumUp and allow BazarPro access. Only you as the organizer do this, and only once: every cash desk of your team then charges with your account, without helpers logging in to SumUp.
+
+3. **Pair a Solo** (for desks in the browser). Click **Pair a Solo** in the settings and follow the steps:
+   - switch the Solo on and connect it to Wi-Fi or mobile data,
+   - if it is logged in, log the Solo out of the SumUp account,
+   - on the Solo open **Connections → API → Connect** and enter the code in BazarPro. It is valid for five minutes.
+
+   Give the Solo a name, e.g. “Desk 1”. Every cash desk of your team can choose it afterwards.
+
+4. **Bluetooth readers** (for desks in the Android app) are connected right at the cash desk under **Card** with **Connect card reader**. The app asks for Bluetooth and location; SumUp requires both for card payments.
+
+</Steps>
+
+<Aside type="tip" title="Try it first">
+  Make a test payment with a small amount before the bazaar and refund it in SumUp. Then you know that account, card reader and the internet in the hall work together. SumUp takes cards from 1 €.
+</Aside>
+
+## On the day
+
+<Steps>
+
+1. **Scan the items** as usual.
+
+2. **Choose card.** Above the total, switch from **Cash** to **Card**.
+
+3. **Charge.**
+   - **With SumUp:** click **Charge card**. The amount appears on the card reader, the buyer taps card or phone. As soon as SumUp confirms the payment, the sale is booked.
+   - **With your own terminal:** type the amount on the terminal, let the buyer pay and tick **… € paid by card** in BazarPro. Then click **Complete sale**.
+
+</Steps>
+
+After the sale the desk is back on **Cash**.
+
+<Aside type="caution" title="Without internet">
+  Without internet the desk cannot send the amount to SumUp. Then you charge as with your own terminal: type the amount on the card device and tick off the card payment in BazarPro.
+</Aside>
+
+**Payment unclear?** If SumUp cannot confirm whether the payment went through, the desk asks. Check **Sales** in the SumUp app before you book the sale or charge again.
+
+## Settlement, refunds, fees
+
+- **Cash and card apart.** Under **Settlement**, BazarPro takes card payments out of the amount that should be in the cash box and shows them as a line of their own. If the cash is not enough for the payouts to the sellers, you see how much is missing. So plan enough change and cash for the payouts.
+- **Paid, but not booked.** If a card was charged but an item was, say, sold at another desk at the same time, it shows up in the settlement among the **offline items**, with SumUp's transaction code. Refund the amount in SumUp and mark it **Resolved**.
+- **Cancellations and refunds** you make yourself in SumUp or on your terminal.
+- **Fees.** You as the organizer pay the card provider's fees. Buyers pay the price on the label; a surcharge for card payment is not allowed in Germany (§ 270a BGB).
+
+## Disconnect
+
+In the settings you can disconnect SumUp at any time with **Disconnect**. The cash desks of your team then no longer charge with your account until you connect it again. You can also revoke BazarPro's access in SumUp itself.

@@ -1,0 +1,77 @@
+---
+title: Kartenzahlung an der Kasse
+description: Käufer zahlen bar oder mit Karte – mit eurem eigenen Kartenterminal oder mit SumUp, das den Betrag direkt von der Kasse bekommt. So richtest du SumUp ein und so läuft es am Basartag.
+sidebar:
+  order: 4
+---
+
+import { Aside, Steps } from '@astrojs/starlight/components';
+
+Viele Käufer haben kaum noch Bargeld dabei, gerade bei teuren Sachen wie Fahrrädern oder Ski. Mit der **Kartenzahlung an der Kasse** wählt die Kasse bei jedem Käufer zwischen **Bar** und **Karte**. Das Geld geht direkt auf dein Konto beim Kartenanbieter. BazarPro verdient daran nichts.
+
+Es gibt zwei Wege:
+
+- **Eigenes Terminal, egal von welchem Anbieter.** Der Helfer tippt den Betrag am Terminal ein und hakt in BazarPro ab, dass mit Karte bezahlt wurde. Keine Einrichtung nötig.
+- **SumUp.** Du verbindest dein SumUp-Konto einmal mit BazarPro. Dann schickt die Kasse den Betrag selbst an den Kartenleser, der Käufer hält Karte oder Handy dran, und der Verkauf bucht sich nach der Zahlung. Niemand muss den Betrag abtippen.
+
+## Kartenzahlung einschalten
+
+Öffne die **Einstellungen** deines Basars und schalte **Kartenzahlung an der Kasse** ein. Mehr brauchst du für ein eigenes Terminal nicht.
+
+## SumUp einrichten
+
+<Steps>
+
+1. **SumUp-Konto und Kartenleser.** Lege bei [SumUp](https://www.sumup.com/de-de/) ein Händlerkonto an, etwa für euren Verein, und bestelle einen Kartenleser. Welcher passt, hängt davon ab, wo eure Kasse läuft:
+   - **Im Browser** (Laptop, Tablet oder Handy ohne App) kassiert nur der **SumUp Solo**. Er ist selbst per WLAN oder Mobilfunk online und bekommt den Betrag direkt von BazarPro.
+   - **In der BazarPro-App für Android** gehen auch andere Kartenleser per Bluetooth, z. B. der **SumUp Air**.
+
+2. **Mit SumUp verbinden.** In den Einstellungen deines Basars erscheint unter **Kartenzahlung an der Kasse** der Knopf **Mit SumUp verbinden**. Melde dich bei SumUp an und erlaube BazarPro den Zugriff. Das machst nur du als Veranstalter, und nur einmal: Alle Kassen deines Teams kassieren danach über dein Konto, ohne dass sich Helfer bei SumUp anmelden.
+
+3. **Solo koppeln** (für Kassen im Browser). Klicke in den Einstellungen auf **Solo koppeln** und folge den Schritten:
+   - den Solo einschalten und mit WLAN oder Mobilfunk verbinden,
+   - falls er angemeldet ist, auf dem Solo vom SumUp-Konto abmelden,
+   - auf dem Solo **Verbindungen → API → Verbinden** öffnen und den Code in BazarPro eingeben. Er gilt fünf Minuten.
+
+   Gib dem Solo einen Namen, z. B. „Kasse 1“. Jede Kasse deines Teams kann ihn danach auswählen.
+
+4. **Bluetooth-Leser** (für Kassen in der Android-App) verbindest du direkt an der Kasse unter **Karte** mit **Kartenleser verbinden**. Die App fragt dabei nach Bluetooth und Standort, beides verlangt SumUp für Kartenzahlungen.
+
+</Steps>
+
+<Aside type="tip" title="Vorher ausprobieren">
+  Mach vor dem Basar eine Testzahlung mit einem kleinen Betrag und erstatte sie danach in SumUp. Dann weißt du, dass Konto, Kartenleser und Internet in der Halle zusammenspielen. SumUp nimmt Karten erst ab 1 €.
+</Aside>
+
+## Am Basartag
+
+<Steps>
+
+1. **Artikel scannen** wie immer.
+
+2. **Karte wählen.** Über der Summe stellst du von **Bar** auf **Karte** um.
+
+3. **Kassieren.**
+   - **Mit SumUp:** Klicke **Mit Karte kassieren**. Der Betrag erscheint auf dem Kartenleser, der Käufer hält Karte oder Handy dran. Sobald SumUp die Zahlung bestätigt, ist der Verkauf gebucht.
+   - **Mit eigenem Terminal:** Tippe den Betrag am Terminal ein, lass den Käufer zahlen und hake in BazarPro **… € mit Karte bezahlt** ab. Dann **Verkauf abschließen**.
+
+</Steps>
+
+Nach dem Verkauf steht die Kasse wieder auf **Bar**.
+
+<Aside type="caution" title="Ohne Internet">
+  Ohne Internet kann die Kasse den Betrag nicht an SumUp schicken. Dann kassiert ihr wie mit einem eigenen Terminal: den Betrag am Kartengerät eingeben und die Kartenzahlung in BazarPro abhaken.
+</Aside>
+
+**Zahlung unklar?** Kann SumUp nicht bestätigen, ob bezahlt wurde, fragt die Kasse nach. Schau dann in der SumUp-App unter **Umsätze** nach, bevor du den Verkauf buchst oder neu kassierst.
+
+## Abrechnung, Erstattung, Gebühren
+
+- **Bar und Karte getrennt.** Unter **Abrechnung** zieht BazarPro die Kartenzahlungen vom Betrag ab, der in der Kasse sein sollte, und zeigt sie als eigene Zeile. Reicht das Bargeld nicht für die Auszahlungen an die Verkäufer, siehst du, wie viel fehlt. Plane also genug Wechselgeld und Bargeld für die Auszahlungen ein.
+- **Nicht gebucht, aber bezahlt.** Wurde eine Karte belastet, ein Artikel aber z. B. gleichzeitig an einer anderen Kasse verkauft, erscheint er in der Abrechnung unter **Offline-Vorgänge**, mit dem Transaktionscode von SumUp. Erstatte den Betrag in SumUp und markiere den Vorgang als **Erledigt**.
+- **Storno und Erstattung** machst du selbst in SumUp oder an deinem Terminal.
+- **Gebühren.** Die Gebühren des Kartenanbieters trägst du als Veranstalter. Käufer zahlen den Preis auf dem Etikett, ein Aufschlag für Kartenzahlung ist nicht erlaubt (§ 270a BGB).
+
+## Verbindung trennen
+
+In den Einstellungen trennst du SumUp jederzeit mit **Trennen**. Die Kassen deines Teams kassieren dann nicht mehr über dein Konto, bis du es wieder verbindest. Den Zugriff von BazarPro kannst du auch in SumUp selbst widerrufen.
