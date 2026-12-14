@@ -185,13 +185,7 @@ async function organizer(browser, lang) {
   await next();
   await step('wizard-verkauf');
   await next();
-  await step('wizard-artikel');
-  await next();
   await step('wizard-gebuehren');
-  await next();
-  await step('wizard-mitmachen');
-  await next();
-  await step('wizard-abgabe');
   await next();
   await page.locator('#description').fill(texts.demo.description);
   await page.getByLabel(texts.contact).fill(texts.demo.contact);
@@ -223,6 +217,14 @@ async function organizer(browser, lang) {
   // Overview with the next steps of the bazaar
   await open(page, `/events/view/${bikeEvent._id}`, texts);
   await shot(page, 'basar-uebersicht', texts.dir);
+
+  // The same preparation as in the installed PWA, also available on the dev server.
+  await page.evaluate(() => localStorage.setItem('bazarpro:offline-checkout', '1'));
+  await open(page, `/events/view/${bikeEvent._id}`, texts);
+  const ready = page.getByRole('status').filter({ hasText: /Offline bereit|Ready for offline/ });
+  await ready.waitFor();
+  await shot(ready, 'offline-bereit', texts.dir);
+  await page.evaluate(() => localStorage.removeItem('bazarpro:offline-checkout'));
 
   // Sellers: both menus, and the invitation
   await open(page, `/events/view/${bikeEvent._id}/sellers`, texts);
