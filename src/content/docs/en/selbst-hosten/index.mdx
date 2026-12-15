@@ -25,7 +25,7 @@ BazarPro has two modes. You choose them with **`BAZARPRO_MODE`** in the `.env`:
 | | `single` (default) | `platform` |
 | --- | --- | --- |
 | **For whom** | one association, daycare or school with its own bazaars | many organizers on one site, like bazarpro.de |
-| **Home page** | name, logo and bazaars of the association | BazarPro's marketing page with all public bazaars |
+| **Home page** | name, logo and bazaars of the association | Web app home page with public bazaars and a link to bazarpro.de |
 | **Creating bazaars** | administrators only | every user |
 | **Approval of public bazaars** | not needed | by administrators |
 | **“Organizer” role** | only for administrators and a bazaar's team | for everyone |
@@ -61,7 +61,7 @@ For the vast majority of installations, `single` is right. The data is the same 
    - **`DOMAIN`** – your domain without `https://`, e.g. `basar.example.org`
    - **`POSTGRES_PASSWORD`** – a random password for the database, e.g. generated with `openssl rand -hex 24`. Set it once and don't change it afterwards: the database takes it over on the first start.
    - **`ACME_EMAIL`** – your real email address; Let's Encrypt warns you there about expiring certificates. Let's Encrypt rejects `example.org` addresses like the one in the template, and you then get no certificate.
-   - **`BAZARPRO_VERSION`** – the version you want to install. A new installation needs at least `v2.3.0`: older versions don't create any categories, and without categories no bazaar can be created. All versions are listed under [Releases](https://github.com/BazarPro/bazarpro/releases).
+   - **`BAZARPRO_VERSION`** – the version you want to install, e.g. `v2.7.1` for the features described here. A new installation needs at least `v2.3.0`: older versions don't create any categories, and without categories no bazaar can be created. All versions are listed under [Releases](https://github.com/BazarPro/bazarpro/releases).
    - **`BAZARPRO_MODE`** – `single` for one association (default) or `platform`, see above
    - **`ADMIN_EMAIL`** – the email address you'll sign up with in a moment. This account automatically becomes administrator.
    - **`AUTH_SMTP_…`** and **`AUTH_EMAIL_FROM`** – the credentials of your email account. The address in `AUTH_EMAIL_FROM` must match this account, otherwise the emails end up in spam. In `single` mode, BazarPro uses your association's name from the settings as the sender name.
