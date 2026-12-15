@@ -47,10 +47,10 @@ Alle Befehle laufen im Ordner deiner bisherigen Installation, in dem die `docker
 3. **Neue Compose-Datei herunterladen:**
 
    ```bash
-   curl -O https://raw.githubusercontent.com/BazarPro/core/main/docker-compose.selfhost.yml
+   curl -O https://raw.githubusercontent.com/BazarPro/bazarpro/main/docker-compose.selfhost.yml
    ```
 
-4. **`.env` ergänzen.** Vergleiche sie mit der neuen [Vorlage](https://github.com/BazarPro/core/blob/main/.env.selfhost.example). Neu bzw. geändert sind:
+4. **`.env` ergänzen.** Vergleiche sie mit der neuen [Vorlage](https://github.com/BazarPro/bazarpro/blob/main/.env.selfhost.example). Neu bzw. geändert sind:
 
    - **`POSTGRES_PASSWORD`** – ein zufälliges Passwort für die Datenbank, z. B. erzeugt mit `openssl rand -hex 24`
    - **`BAZARPRO_VERSION`** – mindestens `v2.0.0`
