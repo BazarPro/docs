@@ -17,7 +17,7 @@ export default defineConfig({
         root: { label: 'Deutsch', lang: 'de' },
         en: { label: 'English', lang: 'en' },
       },
-      social: [{ icon: 'github', label: 'GitHub', href: 'https://github.com/BazarPro/core' }],
+      social: [{ icon: 'github', label: 'GitHub', href: 'https://github.com/BazarPro/bazarpro' }],
       editLink: { baseUrl: 'https://github.com/BazarPro/docs/edit/main/' },
       lastUpdated: true,
       customCss: ['./src/styles/theme.css'],

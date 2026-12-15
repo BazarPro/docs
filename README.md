@@ -1,6 +1,6 @@
 # BazarPro Docs
 
-Dokumentation für [BazarPro](https://github.com/BazarPro/core): Anleitungen für Veranstalter, Verkäufer und Besucher sowie für den eigenen Betrieb (Selfhosting). Live unter **https://docs.bazarpro.de**.
+Dokumentation für [BazarPro](https://github.com/BazarPro/bazarpro): Anleitungen für Veranstalter, Verkäufer und Besucher sowie für den eigenen Betrieb (Selfhosting). Live unter **https://docs.bazarpro.de**.
 
 Gebaut mit [Starlight](https://starlight.astro.build).
 
