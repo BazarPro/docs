@@ -1,0 +1,107 @@
+---
+title: Configuration and operations
+sidebar:
+  order: 2
+---
+
+## Install from a release bundle
+
+These instructions apply to [releases](https://github.com/BazarPro/bazarpro/releases) with **bazarpro-selfhost.tar.gz** for amd64 and arm64. For v2.7.1 use the [manual installation](/en/selbst-hosten/). Check that the latest release includes the asset before downloading. Start in an empty directory with current Docker Compose v2.
+
+```bash
+umask 077
+curl -fL -o bazarpro-selfhost.tar.gz https://github.com/BazarPro/bazarpro/releases/latest/download/bazarpro-selfhost.tar.gz
+tar -xzf bazarpro-selfhost.tar.gz
+cp -n .env.selfhost.example .env
+openssl rand -hex 24
+```
+
+Use the random string as the database password. Edit `.env` before starting. Single-quote passwords containing dollar signs. Keep the file private and avoid sharing full `docker compose config` output.
+
+## Settings
+
+| Variable | Purpose |
+| --- | --- |
+| `DOMAIN` | DNS name without protocol, path or port. The app and API share it. |
+| `POSTGRES_PASSWORD` | Set once at first start. Use hex digits because the password goes directly into the database URL. |
+| `ACME_EMAIL` | Valid contact address, required for Compose validation even with your own proxy. |
+| `BAZARPRO_VERSION` | The bundle pins both images to the release tag. |
+| `BAZARPRO_MODE` | `single` for one association or `platform` for multiple organizers. |
+| `ADMIN_EMAIL` | Register this address and confirm the code. |
+| `AUTH_SMTP_HOST`, `AUTH_SMTP_USER`, `AUTH_SMTP_PASS` | Mail server and mailbox for verification and password resets. |
+| `AUTH_EMAIL_FROM` | Authorized sender such as `"Club <bazaar@example.org>"`. |
+| `AUTH_SMTP_EHLO_HOST`, `AUTH_SMTP_TIMEOUT_MS` | Optional EHLO name and timeout in milliseconds, default 30000. |
+| `AUTH_GOOGLE_ID`, `AUTH_GOOGLE_SECRET`, `AUTH_GITHUB_ID`, `AUTH_GITHUB_SECRET` | Optional, set both values for each provider. |
+| `SUMUP_CLIENT_ID`, `SUMUP_CLIENT_SECRET`, `SUMUP_AFFILIATE_KEY` | Optional card integration. See [SumUp Solo](/en/selbst-hosten/#sumup-solo-optional). |
+| `PLAUSIBLE_DOMAIN`, `PLAUSIBLE_API_HOST` | Optional analytics. Saved admin settings take precedence. |
+
+Choose the row matching your mail provider. When STARTTLS is required, sending fails if the server does not offer encryption.
+
+| `AUTH_SMTP_PORT` | `AUTH_SMTP_SECURE` | `AUTH_SMTP_STARTTLS` |
+| --- | --- | --- |
+| 587 | false | true |
+| 465 | true | false |
+
+## Startup and proxy
+
+Set **one** of these lines in `.env`. The first starts Traefik, the second binds loopback ports for a proxy on the host, the third connects to a Docker proxy on `PROXY_NETWORK` (default `caddy_default`). Use commands without `-f` throughout, including updates.
+
+```dotenv
+COMPOSE_FILE=docker-compose.selfhost.yml
+COMPOSE_FILE=docker-compose.selfhost.yml:docker-compose.proxy.yml
+COMPOSE_FILE=docker-compose.selfhost.yml:docker-compose.caddy.yml
+```
+
+Forward `/api/*` including WebSockets unchanged to `127.0.0.1:3000` and other paths to `127.0.0.1:8080`. In Docker the targets are `bazarpro-backend:3000` and `bazarpro-app:8080`. Keep the shared default network for Docker to resolve `backend` and `postgres`.
+
+```bash
+docker compose config -q
+docker compose up -d --wait
+docker compose ps
+curl -fsS https://basar.example.org/healthz
+curl -fsS https://basar.example.org/api/auth/providers
+```
+
+Replace the example domain. The app returns `ok`, the API returns JSON. Register the administrator and open **Admin → Settings → Setup and system checks**. Test uploads and the live connection. Send yourself a test email and check your inbox. The report contains the version, mode and check results.
+
+## OpenID Connect
+
+Only trust a provider that reliably verifies email addresses. Verified addresses can link existing accounts including administrators. Register a confidential client with Authorization Code, PKCE S256 and Client Secret Basic. Set `AUTH_OIDC_ISSUER` to the exact HTTPS issuer URL and supply `AUTH_OIDC_ID` and `AUTH_OIDC_SECRET`. Use `https://<DOMAIN>/api/auth/oauth/oidc/callback` as callback. The ID token must include `email` and `email_verified=true`. Test with a regular account.
+
+## External services
+
+- **PostgreSQL** – Append `:docker-compose.external-db.yml` to `COMPOSE_FILE`. Set `EXTERNAL_DATABASE_URL` to the complete connection URL of a dedicated database with migration privileges. Keep `POSTGRES_PASSWORD` for Compose validation. The local database service is disabled.
+- **S3** – Set `S3_BUCKET`, `S3_REGION`, `S3_ACCESS_KEY_ID` and `S3_SECRET_ACCESS_KEY`. For compatible providers also set `S3_ENDPOINT`. Use a private bucket with read, write and delete permissions. Switching does not transfer existing data or uploads.
+
+## Troubleshooting
+
+| Symptom | Check |
+| --- | --- |
+| 404 | Use the domain instead of the IP, check DNS and routers. |
+| 502 | Backend status, destination port and shared network. |
+| Missing email | SMTP port, TLS, sender and spam folder. |
+| Missing admin role | Match and verify `ADMIN_EMAIL`. |
+| No live data | Allow WebSocket upgrades for `/api/ws`. |
+| Database error | Check the original password and existing volume. |
+| Certificate error | Verify A/AAAA records and ports 80 and 443. |
+| `no matching manifest` | Compare architecture and image tag. |
+
+Use `docker compose logs --tail=100 app backend` and for Traefik `docker compose logs --tail=100 traefik`. Remove personal data and secrets before sharing.
+
+## Backup and updates
+
+With local PostgreSQL and uploads, `./backup-selfhost.sh` briefly stops the backend and restarts it afterwards. Store the resulting directory off-site and keep an encrypted copy of `.env` separately. Use provider backups for external services. Test recovery on a separate instance running the same version. The commands below replace its data. Adjust the directory and proceed only after successful verification.
+
+```bash
+(
+  set -e
+  dir=backups/20261218T120000Z
+  (cd "$dir" && sha256sum -c SHA256SUMS)
+  docker compose stop backend
+  docker compose exec -T postgres pg_restore --exit-on-error --single-transaction --clean --if-exists --no-owner -U bazarpro -d bazarpro < "$dir/database.dump"
+  docker compose run --rm -T --no-deps --entrypoint sh backend -c 'find /data/files -mindepth 1 -delete && tar -xzf - -C /data/files' < "$dir/files.tar.gz"
+  docker compose start backend
+)
+```
+
+Back up before each update. Extract the new bundle separately, compare Compose files and merge new variables and `BAZARPRO_VERSION` into your configuration. Run `docker compose pull` and `docker compose up -d --wait`. A downgrade after migrations may require a restore. **`docker compose down -v` deletes volumes.**
