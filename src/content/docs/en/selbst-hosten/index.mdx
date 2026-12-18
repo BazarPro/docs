@@ -52,15 +52,19 @@ For the vast majority of installations, `single` is right. The data is the same 
 
    ```bash
    mkdir bazarpro && cd bazarpro
-   curl -O https://raw.githubusercontent.com/BazarPro/bazarpro/main/docker-compose.selfhost.yml
-   curl -o .env https://raw.githubusercontent.com/BazarPro/bazarpro/main/.env.selfhost.example
+   umask 077
+   curl -fLO https://raw.githubusercontent.com/BazarPro/bazarpro/v2.7.1/docker-compose.selfhost.yml
+   curl -fLo .env https://raw.githubusercontent.com/BazarPro/bazarpro/v2.7.1/.env.selfhost.example
+   sed -i "s/^BAZARPRO_VERSION=.*/BAZARPRO_VERSION=v2.7.1/" .env
    ```
+
+   These commands install **v2.7.1 on amd64**. For releases with an installation bundle, use the [bundle instructions](/en/selbst-hosten/config/) instead. If a reverse proxy already uses ports 80 and 443, choose the proxy setup before step 4.
 
 3. **Enter your settings.** Open the `.env` file and enter at least:
 
    - **`DOMAIN`** – your domain without `https://`, e.g. `basar.example.org`
    - **`POSTGRES_PASSWORD`** – a random password for the database, e.g. generated with `openssl rand -hex 24`. Set it once and don't change it afterwards: the database takes it over on the first start.
-   - **`ACME_EMAIL`** – your real email address; Let's Encrypt warns you there about expiring certificates. Let's Encrypt rejects `example.org` addresses like the one in the template, and you then get no certificate.
+   - **`ACME_EMAIL`** – real contact address for the ACME account. Monitor certificate expiry separately.
    - **`BAZARPRO_VERSION`** – the version you want to install, e.g. `v2.7.1` for the features described here. A new installation needs at least `v2.3.0`: older versions don't create any categories, and without categories no bazaar can be created. All versions are listed under [Releases](https://github.com/BazarPro/bazarpro/releases).
    - **`BAZARPRO_MODE`** – `single` for one association (default) or `platform`, see above
    - **`ADMIN_EMAIL`** – the email address you'll sign up with in a moment. This account automatically becomes administrator.
@@ -69,7 +73,8 @@ For the vast majority of installations, `single` is right. The data is the same 
 4. **Start BazarPro.**
 
    ```bash
-   docker compose -f docker-compose.selfhost.yml up -d
+   docker compose -f docker-compose.selfhost.yml config -q
+   docker compose -f docker-compose.selfhost.yml up -d --wait
    ```
 
    On the first start it takes one or two minutes until all images are pulled. The backend creates the database tables meanwhile. You can follow the progress with:
@@ -98,7 +103,7 @@ For the vast majority of installations, `single` is right. The data is the same 
   - Check that your domain points to the server, e.g. with `dig +short basar.example.org`.
   - Let's Encrypt checks the domain via port 80. A firewall must not block it.
   - Errors while fetching certificates are shown by `docker compose -f docker-compose.selfhost.yml logs traefik`.
-  - If you keep getting `404 page not found`, the address you opened doesn't match `DOMAIN` in the `.env`. Via the server's IP address or `localhost` this message is normal, because Traefik only answers on the configured domain.
+  - For a persistent `404 page not found`, check service health and confirm the address matches `DOMAIN` in the `.env`. Via the server's IP address or `localhost` this message is normal, because Traefik only answers on the configured domain.
   - If the backend doesn't start, `docker compose -f docker-compose.selfhost.yml logs backend` shows why.
 </Aside>
 
@@ -201,6 +206,14 @@ BazarPro shows the app in German or English depending on the visitor's browser; 
 
 For [card payments](/en/veranstalter/kartenzahlung/) with automatic amount transfer, register `https://<DOMAIN>/api/sumup/callback` as the redirect URI in your SumUp OAuth app. Replace `<DOMAIN>` with your instance's domain. Set `SUMUP_CLIENT_ID` and `SUMUP_CLIENT_SECRET` in `.env` and apply the changes as described below. Organizers can then connect their own accounts in the bazaar settings. A manually operated terminal needs no SumUp credentials.
 
+| Payment method | OAuth application |
+| --- | --- |
+| Cash or manually operated terminal | No |
+| Individual SumUp sign-in in the mobile app | No |
+| Shared merchant account or automatic Solo payments in the browser | Yes |
+
+Create an OAuth application in the [SumUp developer portal](https://developer.sumup.com/). Check access to `payments`, `user.profile_readonly`, `readers.read`, `readers.write` and `transactions.history` with SumUp. Request approval for payments when necessary. The affiliate key is optional. Verify the merchant and pair the reader in the bazaar settings. Test with a sandbox account where available. Disconnect the account in the same settings.
+
 ## Web analytics with Plausible (optional)
 
 BazarPro can count visitors with [Plausible Analytics](https://plausible.io) – without cookies. Plausible isn't included in BazarPro: you need your own Plausible installation ([Community Edition](https://github.com/plausible/community-edition)) or an account at plausible.io.
@@ -245,6 +258,8 @@ The backend brings the database up to date with the new version on start. Your d
 
 ## Backup
 
+For bundled installations see [automatic backups and restore](/en/selbst-hosten/config/). For the manual commands below, pause writes during both exports and back up `.env` separately in encrypted storage.
+
 A backup consists of two files: a dump of the database (accounts, bazaars, items, sales) and an archive of the uploaded photos and logos. In the folder with the `docker-compose.selfhost.yml`:
 
 ```bash
@@ -261,7 +276,7 @@ Keep the backup somewhere other than the server. Ideally, set up a daily cron jo
 ```bash
 docker compose -f docker-compose.selfhost.yml stop backend
 docker compose -f docker-compose.selfhost.yml exec -T postgres \
-  pg_restore -U bazarpro --clean --if-exists --no-owner -d bazarpro < bazarpro-2026-10-21.dump
+  pg_restore --exit-on-error --single-transaction -U bazarpro --clean --if-exists --no-owner -d bazarpro < bazarpro-2026-10-21.dump
 docker compose -f docker-compose.selfhost.yml run --rm -T --no-deps --entrypoint sh backend \
   -c 'find /data/files -mindepth 1 -delete && tar -xzf - -C /data/files' < files-2026-10-21.tar.gz
 docker compose -f docker-compose.selfhost.yml start backend
